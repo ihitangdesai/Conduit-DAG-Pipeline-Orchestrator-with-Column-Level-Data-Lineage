@@ -1,0 +1,588 @@
+/* ============================================================================
+   Conduit Lineage Explorer — Premium Dark Theme
+   
+   Design System:
+   - Background: #0a0a0f (deep dark)
+   - Glass panels: rgba(255,255,255,0.03) with blur
+   - Source nodes: #00e676 (emerald green)
+   - Transform nodes: #b388ff (violet)
+   - Output nodes: #00e5ff (cyan)
+   - Active lineage: high-contrast glow + animated dash
+   - Dimmed: opacity 0.12
+   - Transitions: 150ms ease for all visual states
+   ============================================================================ */
+
+@import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap');
+
+/* ============================================================================
+   Reset & Base
+   ============================================================================ */
+*, *::before, *::after {
+  margin: 0;
+  padding: 0;
+  box-sizing: border-box;
+}
+
+:root {
+  --bg-primary: #0a0a0f;
+  --bg-secondary: #12121a;
+  --bg-glass: rgba(255, 255, 255, 0.03);
+  --bg-glass-hover: rgba(255, 255, 255, 0.06);
+  --border-glass: rgba(255, 255, 255, 0.06);
+  --border-glass-active: rgba(255, 255, 255, 0.12);
+
+  --text-primary: #e8e8ed;
+  --text-secondary: #8b8b9e;
+  --text-muted: #55556a;
+
+  --color-source: #00e676;
+  --color-source-dim: rgba(0, 230, 118, 0.15);
+  --color-source-glow: rgba(0, 230, 118, 0.4);
+
+  --color-transform: #b388ff;
+  --color-transform-dim: rgba(179, 136, 255, 0.15);
+  --color-transform-glow: rgba(179, 136, 255, 0.4);
+
+  --color-output: #00e5ff;
+  --color-output-dim: rgba(0, 229, 255, 0.15);
+  --color-output-glow: rgba(0, 229, 255, 0.4);
+
+  --color-active-edge: #00e5ff;
+  --color-dimmed: 0.12;
+
+  --radius-sm: 6px;
+  --radius-md: 10px;
+  --radius-lg: 14px;
+
+  --shadow-glow-source: 0 0 20px rgba(0, 230, 118, 0.3), 0 0 40px rgba(0, 230, 118, 0.1);
+  --shadow-glow-transform: 0 0 20px rgba(179, 136, 255, 0.3), 0 0 40px rgba(179, 136, 255, 0.1);
+  --shadow-glow-output: 0 0 20px rgba(0, 229, 255, 0.3), 0 0 40px rgba(0, 229, 255, 0.1);
+
+  --transition-fast: 150ms ease;
+  --transition-normal: 250ms ease;
+}
+
+html, body, #root {
+  height: 100%;
+  width: 100%;
+  overflow: hidden;
+  background: var(--bg-primary);
+  color: var(--text-primary);
+  font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+
+/* ============================================================================
+   Layout
+   ============================================================================ */
+.explorer-layout {
+  display: flex;
+  height: 100vh;
+  width: 100vw;
+}
+
+.flow-container {
+  flex: 1;
+  height: 100%;
+  position: relative;
+}
+
+/* ============================================================================
+   Loading & Error States
+   ============================================================================ */
+.loading-container,
+.error-container {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  height: 100vh;
+  width: 100vw;
+  gap: 20px;
+  background: var(--bg-primary);
+}
+
+.loading-spinner {
+  width: 40px;
+  height: 40px;
+  border: 3px solid rgba(255, 255, 255, 0.06);
+  border-top-color: var(--color-output);
+  border-radius: 50%;
+  animation: spin 0.8s linear infinite;
+}
+
+@keyframes spin {
+  to { transform: rotate(360deg); }
+}
+
+.loading-text,
+.error-text {
+  font-size: 14px;
+  color: var(--text-secondary);
+  letter-spacing: 0.3px;
+}
+
+.error-text {
+  color: #ff5252;
+}
+
+/* ============================================================================
+   Control Panel (Sidebar)
+   ============================================================================ */
+.control-panel {
+  width: 280px;
+  height: 100vh;
+  background: var(--bg-secondary);
+  border-right: 1px solid var(--border-glass);
+  display: flex;
+  flex-direction: column;
+  gap: 0;
+  overflow-y: auto;
+  z-index: 10;
+  flex-shrink: 0;
+}
+
+.panel-header {
+  padding: 20px 20px 16px;
+  border-bottom: 1px solid var(--border-glass);
+}
+
+.panel-logo {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  color: var(--color-output);
+  margin-bottom: 4px;
+}
+
+.panel-title {
+  font-size: 18px;
+  font-weight: 700;
+  letter-spacing: -0.3px;
+  color: var(--text-primary);
+}
+
+.panel-subtitle {
+  font-size: 12px;
+  color: var(--text-secondary);
+  letter-spacing: 0.5px;
+  text-transform: uppercase;
+}
+
+.panel-section {
+  padding: 16px 20px;
+  border-bottom: 1px solid var(--border-glass);
+}
+
+.panel-section-title {
+  font-size: 11px;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 1px;
+  color: var(--text-muted);
+  margin-bottom: 12px;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.panel-stat {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 6px 0;
+}
+
+.stat-label {
+  font-size: 13px;
+  color: var(--text-secondary);
+}
+
+.stat-value {
+  font-size: 13px;
+  font-weight: 500;
+  color: var(--text-primary);
+}
+
+.stat-value.mono {
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 11px;
+  color: var(--color-output);
+}
+
+.trace-value {
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 11px;
+  color: var(--color-output);
+  max-width: 140px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+/* Legend */
+.legend-item {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 5px 0;
+}
+
+.legend-dot {
+  width: 10px;
+  height: 10px;
+  border-radius: 3px;
+  flex-shrink: 0;
+}
+
+.source-dot { background: var(--color-source); }
+.transform-dot { background: var(--color-transform); }
+.output-dot { background: var(--color-output); }
+
+.legend-label {
+  font-size: 13px;
+  color: var(--text-secondary);
+}
+
+/* Tracing section */
+.tracing-section {
+  background: rgba(0, 229, 255, 0.03);
+  border-left: 2px solid var(--color-output);
+}
+
+.clear-btn {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  width: 100%;
+  margin-top: 12px;
+  padding: 8px 12px;
+  background: rgba(255, 255, 255, 0.04);
+  border: 1px solid var(--border-glass);
+  border-radius: var(--radius-sm);
+  color: var(--text-secondary);
+  font-size: 12px;
+  font-family: inherit;
+  cursor: pointer;
+  transition: all var(--transition-fast);
+}
+
+.clear-btn:hover {
+  background: rgba(255, 82, 82, 0.1);
+  border-color: rgba(255, 82, 82, 0.3);
+  color: #ff5252;
+}
+
+/* Instructions */
+.instructions-section {
+  border-bottom: none;
+}
+
+.instruction-text {
+  font-size: 12px;
+  color: var(--text-secondary);
+  line-height: 1.6;
+  margin-bottom: 8px;
+}
+
+.instruction-text strong {
+  color: var(--color-output);
+  font-weight: 500;
+}
+
+/* ============================================================================
+   Custom Nodes — Base
+   ============================================================================ */
+.conduit-node {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 10px 14px;
+  min-width: 200px;
+  border-radius: var(--radius-md);
+  border: 1px solid var(--border-glass);
+  background: var(--bg-glass);
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+  cursor: pointer;
+  transition:
+    opacity var(--transition-fast),
+    transform var(--transition-fast),
+    box-shadow var(--transition-fast),
+    border-color var(--transition-fast),
+    background var(--transition-fast);
+  position: relative;
+}
+
+.conduit-node:hover {
+  transform: translateY(-1px);
+  background: var(--bg-glass-hover);
+}
+
+/* Node content */
+.node-content {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+}
+
+.node-stage-label {
+  font-size: 10px;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.8px;
+  color: var(--text-muted);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.node-column-name {
+  font-size: 12px;
+  font-weight: 500;
+  font-family: 'JetBrains Mono', monospace;
+  color: var(--text-primary);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+/* Icon badge */
+.node-icon-badge {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 30px;
+  height: 30px;
+  border-radius: var(--radius-sm);
+  flex-shrink: 0;
+  transition: background var(--transition-fast);
+}
+
+.source-badge {
+  background: var(--color-source-dim);
+  color: var(--color-source);
+}
+
+.transform-badge {
+  background: var(--color-transform-dim);
+  color: var(--color-transform);
+}
+
+.output-badge {
+  background: var(--color-output-dim);
+  color: var(--color-output);
+}
+
+/* Click hint for output nodes */
+.node-click-hint {
+  position: absolute;
+  bottom: -18px;
+  left: 50%;
+  transform: translateX(-50%);
+  font-size: 9px;
+  color: var(--color-output);
+  opacity: 0;
+  transition: opacity var(--transition-fast);
+  white-space: nowrap;
+  letter-spacing: 0.5px;
+  pointer-events: none;
+}
+
+.output-node:hover .node-click-hint {
+  opacity: 0.6;
+}
+
+/* ============================================================================
+   Node Type-Specific Borders
+   ============================================================================ */
+.source-node {
+  border-color: rgba(0, 230, 118, 0.15);
+}
+
+.source-node:hover {
+  border-color: rgba(0, 230, 118, 0.35);
+}
+
+.transform-node {
+  border-color: rgba(179, 136, 255, 0.15);
+}
+
+.transform-node:hover {
+  border-color: rgba(179, 136, 255, 0.35);
+}
+
+.output-node {
+  border-color: rgba(0, 229, 255, 0.15);
+}
+
+.output-node:hover {
+  border-color: rgba(0, 229, 255, 0.35);
+}
+
+/* ============================================================================
+   Active State (Highlighted Lineage Path)
+   ============================================================================ */
+.source-node.node-active {
+  border-color: var(--color-source);
+  box-shadow: var(--shadow-glow-source);
+  background: rgba(0, 230, 118, 0.06);
+}
+
+.source-node.node-active .node-column-name {
+  color: var(--color-source);
+}
+
+.transform-node.node-active {
+  border-color: var(--color-transform);
+  box-shadow: var(--shadow-glow-transform);
+  background: rgba(179, 136, 255, 0.06);
+}
+
+.transform-node.node-active .node-column-name {
+  color: var(--color-transform);
+}
+
+.output-node.node-active {
+  border-color: var(--color-output);
+  box-shadow: var(--shadow-glow-output);
+  background: rgba(0, 229, 255, 0.06);
+}
+
+.output-node.node-active .node-column-name {
+  color: var(--color-output);
+}
+
+/* ============================================================================
+   Dimmed State (Non-lineage nodes when tracing)
+   ============================================================================ */
+.node-dimmed {
+  opacity: var(--color-dimmed) !important;
+  filter: grayscale(0.8);
+  pointer-events: auto;
+}
+
+.node-dimmed:hover {
+  opacity: 0.35 !important;
+  filter: grayscale(0.4);
+}
+
+/* ============================================================================
+   React Flow Edge Styles
+   ============================================================================ */
+.edge-active .react-flow__edge-path {
+  stroke: var(--color-active-edge) !important;
+  stroke-width: 2.5 !important;
+  filter: drop-shadow(0 0 6px rgba(0, 229, 255, 0.5));
+}
+
+.edge-dimmed .react-flow__edge-path {
+  stroke: rgba(255, 255, 255, 0.04) !important;
+  stroke-width: 1 !important;
+}
+
+/* Default edge style */
+.react-flow__edge-path {
+  transition: stroke var(--transition-fast), stroke-width var(--transition-fast), opacity var(--transition-fast);
+}
+
+/* ============================================================================
+   React Flow Handles
+   ============================================================================ */
+.conduit-handle {
+  width: 6px !important;
+  height: 6px !important;
+  border-radius: 50% !important;
+  border: none !important;
+  background: var(--text-muted) !important;
+  transition: background var(--transition-fast), transform var(--transition-fast);
+}
+
+.conduit-handle:hover {
+  transform: scale(1.5);
+}
+
+.source-handle { background: var(--color-source) !important; }
+.transform-handle { background: var(--color-transform) !important; }
+.output-handle { background: var(--color-output) !important; }
+
+/* ============================================================================
+   React Flow Controls & MiniMap
+   ============================================================================ */
+.flow-controls {
+  background: var(--bg-secondary) !important;
+  border: 1px solid var(--border-glass) !important;
+  border-radius: var(--radius-md) !important;
+  box-shadow: 0 4px 24px rgba(0, 0, 0, 0.3) !important;
+  overflow: hidden;
+}
+
+.flow-controls button {
+  background: transparent !important;
+  border-bottom: 1px solid var(--border-glass) !important;
+  color: var(--text-secondary) !important;
+  width: 32px !important;
+  height: 32px !important;
+  transition: all var(--transition-fast);
+}
+
+.flow-controls button:hover {
+  background: var(--bg-glass-hover) !important;
+  color: var(--text-primary) !important;
+}
+
+.flow-controls button svg {
+  fill: currentColor !important;
+}
+
+.flow-minimap {
+  background: var(--bg-secondary) !important;
+  border: 1px solid var(--border-glass) !important;
+  border-radius: var(--radius-md) !important;
+  box-shadow: 0 4px 24px rgba(0, 0, 0, 0.3) !important;
+  overflow: hidden;
+}
+
+/* ============================================================================
+   React Flow Background Override
+   ============================================================================ */
+.react-flow__background {
+  background: var(--bg-primary) !important;
+}
+
+/* ============================================================================
+   Animated Edge Dash (for active lineage path)
+   ============================================================================ */
+@keyframes edgeDash {
+  to {
+    stroke-dashoffset: -20;
+  }
+}
+
+.react-flow__edge.animated .react-flow__edge-path {
+  stroke-dasharray: 5 5;
+  animation: edgeDash 0.5s linear infinite;
+}
+
+/* ============================================================================
+   Scrollbar
+   ============================================================================ */
+::-webkit-scrollbar {
+  width: 6px;
+}
+
+::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+::-webkit-scrollbar-thumb {
+  background: rgba(255, 255, 255, 0.08);
+  border-radius: 3px;
+}
+
+::-webkit-scrollbar-thumb:hover {
+  background: rgba(255, 255, 255, 0.15);
+}
